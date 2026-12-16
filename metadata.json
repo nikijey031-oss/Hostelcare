@@ -1,0 +1,6 @@
+{
+  "name": "HostelCare",
+  "description": "Smart Hostel Complaint & Maintenance Management System connecting students, maintenance employees, and hostel administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

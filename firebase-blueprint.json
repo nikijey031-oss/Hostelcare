@@ -1,0 +1,417 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Core authenticated user account with server/admin-controlled role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "employee", "admin"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII subcollection for user email and phone.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Hostel residency details for an authenticated student.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "rollNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "hostelName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hostelBlock": { "type": "string", "maxLength": 60 },
+        "floor": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "roomNumber": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "rollNumber", "floor", "roomNumber", "createdAt", "updatedAt"]
+    },
+    "EmployeeProfile": {
+      "title": "EmployeeProfile",
+      "description": "Maintenance employee operational profile without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "assignedCategories": { "type": "array", "items": { "type": "string" } },
+        "availability": { "type": "string", "enum": ["Available", "Busy", "Off Duty"] },
+        "assignedCount": { "type": "integer" },
+        "completedCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "specialty", "availability", "assignedCount", "completedCount", "active", "createdAt", "updatedAt"]
+    },
+    "EmployeePrivateContact": {
+      "title": "EmployeePrivateContact",
+      "description": "Isolated PII contact record for a maintenance employee.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "email", "updatedAt"]
+    },
+    "RoleInvite": {
+      "title": "RoleInvite",
+      "description": "Admin-issued email invite granting employee or admin role upon sign-in.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "emailLower": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["employee", "admin"] },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "employeeProfileId": { "type": "string", "maxLength": 128 },
+        "claimedByUid": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "emailLower", "role", "fullName", "createdByUid", "createdAt"]
+    },
+    "ComplaintCategory": {
+      "title": "ComplaintCategory",
+      "description": "Admin-configurable maintenance complaint category with SLA target hours.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "targetResolutionHours": { "type": "number" },
+        "ackThresholdHours": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "targetResolutionHours", "ackThresholdHours", "isActive", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Maintenance complaint submitted by a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "hostelName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hostelBlock": { "type": "string", "maxLength": 60 },
+        "floor": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "roomOrArea": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Submitted", "Acknowledged", "Assigned", "In Progress", "Resolved", "Closed", "Reopened"] },
+        "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+        "assignedEmployeeId": { "type": "string", "maxLength": 128 },
+        "assignedEmployeeName": { "type": "string", "maxLength": 120 },
+        "expectedResolutionAt": { "type": "string", "format": "date-time" },
+        "ackDeadlineAt": { "type": "string", "format": "date-time" },
+        "escalationLevel": { "type": "integer" },
+        "lastEscalatedAt": { "type": "string", "format": "date-time" },
+        "adminRemarks": { "type": "string", "maxLength": 1000 },
+        "employeeRemarks": { "type": "string", "maxLength": 1000 },
+        "resolvedByEmployeeId": { "type": "string", "maxLength": 128 },
+        "lastUpdatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "complaintCode", "studentId", "studentName", "title",
+        "categoryId", "categoryName", "description",
+        "floor", "roomOrArea", "status", "priority", "expectedResolutionAt",
+        "ackDeadlineAt", "escalationLevel", "lastUpdatedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "ComplaintStatusHistory": {
+      "title": "ComplaintStatusHistory",
+      "description": "Immutable append-only status lifecycle audit trail for a complaint.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "previousStatus": { "type": "string", "maxLength": 40 },
+        "newStatus": { "type": "string", "enum": ["Submitted", "Acknowledged", "Assigned", "In Progress", "Resolved", "Closed", "Reopened"] },
+        "performedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "performedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "performedByRole": { "type": "string", "enum": ["student", "employee", "admin", "system"] },
+        "remarks": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "complaintId", "previousStatus", "newStatus", "performedByUid", "performedByName", "performedByRole", "createdAt"]
+    },
+    "ComplaintAssignment": {
+      "title": "ComplaintAssignment",
+      "description": "Assignment history record linking complaint to a maintenance employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assignedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "complaintId", "employeeId", "employeeName", "assignedByUid", "assignedByName", "createdAt"]
+    },
+    "EscalationRule": {
+      "title": "EscalationRule",
+      "description": "Category-level acknowledgement and resolution threshold escalation rule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ackThresholdHours": { "type": "number" },
+        "resolutionTargetHours": { "type": "number" },
+        "level1Title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level2Title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level3Title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "autoEscalateEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "categoryId", "categoryName", "ackThresholdHours", "resolutionTargetHours", "level1Title", "level2Title", "level3Title", "autoEscalateEnabled", "updatedAt"]
+    },
+    "EscalationHistory": {
+      "title": "EscalationHistory",
+      "description": "Immutable log of automatic and manual complaint escalations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "complaintCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "previousLevel": { "type": "integer" },
+        "newLevel": { "type": "integer" },
+        "escalatedToRole": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "triggeredBy": { "type": "string", "enum": ["auto", "manual"] },
+        "triggeredByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "complaintId", "complaintCode", "previousLevel", "newLevel", "escalatedToRole", "reason", "triggeredBy", "triggeredByUid", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification delivered to a specific recipient user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientRole": { "type": "string", "enum": ["student", "employee", "admin"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["complaint", "escalation", "emergency", "system"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "recipientRole", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "EmergencyReport": {
+      "title": "EmergencyReport",
+      "description": "Emergency and sensitive issue report restricted to reporter and authorized administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "emergencyCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reporterLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "isConfidential": { "type": "boolean" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+        "status": { "type": "string", "enum": ["Reported", "Acknowledged", "Investigating", "Resolved", "Closed"] },
+        "assignedPersonnelName": { "type": "string", "maxLength": 120 },
+        "resolutionNotes": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "acknowledgedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "emergencyCode", "studentId", "reporterLabel", "isConfidential", "category", "title", "description", "location", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "ExternalStaff": {
+      "title": "ExternalStaff",
+      "description": "Directory of external maintenance vendors and contractors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactNumber": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "organization", "contactNumber", "createdAt", "updatedAt"]
+    },
+    "ExternalStaffVisit": {
+      "title": "ExternalStaffVisit",
+      "description": "Digital entry and exit register for external staff inside the hostel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactNumber": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "purpose": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "hostelArea": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "authorizedByStaff": { "type": "string", "maxLength": 120 },
+        "entryDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "entryTime": { "type": "string", "format": "date-time" },
+        "exitTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Active", "Completed"] },
+        "registeredByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "exitRecordedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "staffId", "staffName", "organization", "contactNumber", "purpose", "hostelArea", "entryDate", "entryTime", "status", "registeredByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and sensitive-record access audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["student", "employee", "admin", "system"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorName", "actorRole", "action", "targetCollection", "targetId", "createdAt"]
+    },
+    "StudentIdClaim": {
+      "title": "StudentIdClaim",
+      "description": "Unique index preventing duplicate student/roll IDs across accounts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "createdAt"]
+    },
+    "SystemAdminSetup": {
+      "title": "SystemAdminSetup",
+      "description": "One-time sentinel locking initial administrator setup once claimed.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "initialized": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "initialized", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User role and identity records."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII (email, phone)."
+    },
+    "/studentProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student hostel name, floor, room, and student ID."
+    },
+    "/employeeProfiles/{employeeId}": {
+      "schema": { "$ref": "#/entities/EmployeeProfile" },
+      "description": "Maintenance employee operational directory and workload."
+    },
+    "/employeeProfiles/{employeeId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/EmployeePrivateContact" },
+      "description": "Isolated maintenance employee PII."
+    },
+    "/roleInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/RoleInvite" },
+      "description": "Admin-created invites mapping emails to employee or admin roles."
+    },
+    "/complaintCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ComplaintCategory" },
+      "description": "Configurable complaint categories and resolution targets."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Maintenance complaints submitted by students."
+    },
+    "/complaints/{complaintId}/statusHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/ComplaintStatusHistory" },
+      "description": "Immutable complaint status transition audit trail."
+    },
+    "/complaints/{complaintId}/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/ComplaintAssignment" },
+      "description": "Employee assignment history for complaints."
+    },
+    "/escalationRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/EscalationRule" },
+      "description": "Configurable escalation rules per category."
+    },
+    "/escalationHistory/{escalationId}": {
+      "schema": { "$ref": "#/entities/EscalationHistory" },
+      "description": "Immutable history of triggered complaint escalations."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/emergencies/{emergencyId}": {
+      "schema": { "$ref": "#/entities/EmergencyReport" },
+      "description": "Emergency and confidential sensitive issue reports."
+    },
+    "/externalStaff/{staffId}": {
+      "schema": { "$ref": "#/entities/ExternalStaff" },
+      "description": "External maintenance staff directory."
+    },
+    "/externalStaffVisits/{visitId}": {
+      "schema": { "$ref": "#/entities/ExternalStaffVisit" },
+      "description": "External staff entry and exit register."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and sensitive access audit logs."
+    },
+    "/studentIds/{rollKey}": {
+      "schema": { "$ref": "#/entities/StudentIdClaim" },
+      "description": "Unique Student ID claim registry preventing duplicate student registrations."
+    },
+    "/systemConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SystemAdminSetup" },
+      "description": "System initialization sentinel locking initial admin provisioning."
+    }
+  }
+}
